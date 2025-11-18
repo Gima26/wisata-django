@@ -1,0 +1,115 @@
+body {
+    font-family: 'Poppins', sans-serif;
+    scroll-behavior: smooth;
+    background: #f6f7fb;
+}
+header {
+    background: rgba(44,62,80,0.95);
+    padding: 12px 0;
+    position: fixed;
+    width: 100%;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    backdrop-filter: blur(6px);
+}
+.logo { color: white; font-size: 22px; font-weight: 700; }
+nav a { color: white; font-weight: 600; margin-left: 20px; position: relative; text-decoration: none; }
+nav a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -4px; left: 0; background-color: #f1c40f; transition: width 0.3s; }
+nav a.active, nav a:hover { color: #f1c40f; }
+nav a.active::after { width: 100%; }
+.hero { background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://tourisminfo.nttprov.go.id/wp-content/uploads/2025/08/belu-1.jpg') no-repeat center/cover; height: 100vh; display: flex; align-items: center; justify-content: center; color: white; text-align: center; }
+.hero h1 { font-size: 48px; font-weight: 700; }
+.hero p { font-size: 20px; }
+section { padding: 100px 20px; opacity: 0; transform: translateY(50px); transition: all 1s ease; }
+section.show { opacity: 1; transform: translateY(0); }
+h2 { text-align: center; margin-bottom: 40px; color: #2c3e50; }
+.card-custom { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); margin-bottom: 30px; text-align: center; }
+footer { background: #2c3e50; color: white; padding: 50px 20px; text-align: center; }
+.mini-footer { background: #1a252f; color: #ccc; padding: 15px; text-align: center; font-size: 14px; }
+.kesan-card {
+    background: url('https://source.unsplash.com/600x400/?spiritual,church') no-repeat center/cover;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.kesan-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+}
+
+/* GALERI */
+.gallery-item { position: relative; overflow: hidden; border-radius: 12px; margin-bottom: 20px; cursor: pointer; }
+.gallery-item img { width: 100%; display: block; }
+.gallery-item .overlay-title {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(0,0,0,0.5);
+    color: white;
+    text-align: center;
+    padding: 8px 5px;
+}
+
+/* MODAL SCROLLABLE */
+.modal-dialog { max-width: 800px; margin: 1.75rem auto; }
+.modal-content { max-height: 80vh; display: flex; flex-direction: column; }
+.modal-body { overflow-y: auto; }
+.custom-arrow {
+    width: 60px;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 50%;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.custom-arrow i {
+    color: white;
+}
+
+.carousel-control-prev.custom-arrow {
+    left: -30px; /* geser ke kiri */
+}
+
+.carousel-control-next.custom-arrow {
+    right: -30px; /* geser ke kanan */
+}
+
+@media (max-width: 768px) {
+    .carousel-control-prev.custom-arrow {
+        left: 10px;
+    }
+    .carousel-control-next.custom-arrow {
+        right: 10px;
+    }
+}
+
+/* Lightbox Keren */
+.nav-btn {
+    width:50px; height:50px; border-radius:50%; font-size:28px; opacity:0.6; transition: all 0.3s ease;
+}
+.nav-btn:hover {
+    background: rgba(255,255,255,0.2);
+    opacity:1;
+    transform: scale(1.2);
+}
+
+/* Testimoni */
+#testimoni {
+    background: #ecf0f1;
+    padding: 100px 20px;
+}
+.carousel-inner .card-custom {
+    text-align: center;
+    padding: 30px 20px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+.carousel-inner p { font-style: italic; color: #2c3e50; }
+.carousel-inner h6 { font-weight: 600; color: #34495e; }

@@ -1,0 +1,222 @@
+{% extends 'admin.html' %}
+{% block title %}Data Admin{% endblock %}
+
+{% block content %}
+<div class="card bg-white p-4 mb-4 shadow-sm rounded-3">
+    <h4 class="mb-4">Data Admin</h4>
+
+    <div class="mb-3 text-end">
+        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#tambahAdminModal">
+            + Tambah Admin
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle" id="admin-table">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Nama Admin</th>
+                    <th>Email</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for admin in admin_list %}
+            <tr id="admin-{{ admin.id }}">
+                <td>{{ forloop.counter }}</td>
+                <td>{{ admin.nama }}</td>
+                <td>{{ admin.email }}</td>
+                <td>
+                    <button class="btn btn-primary btn-sm btn-edit"
+                        data-id="{{ admin.id }}" data-nama="{{ admin.nama }}" data-email="{{ admin.email }}">Edit</button>
+                    <button class="btn btn-danger btn-sm btn-delete" data-id="{{ admin.id }}">Hapus</button>
+                </td>
+            </tr>
+            {% empty %}
+            <tr id="no-data">
+                <td colspan="4" class="text-center">Belum ada data admin</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Tambah Admin -->
+<div class="modal fade" id="tambahAdminModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content">
+      <form id="form-tambah-admin">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title">Tambah Admin</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Nama</label>
+            <input type="text" class="form-control" name="nama" id="tambah-nama" required>
+            <div class="invalid-feedback"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" name="email" id="tambah-email" required>
+            <div class="invalid-feedback"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" name="password" id="tambah-password" required>
+            <div class="invalid-feedback"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-success">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Edit Admin -->
+<div class="modal fade" id="editAdminModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content">
+      <form id="form-edit-admin">
+        {% csrf_token %}
+        <input type="hidden" name="id" id="edit-id">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Admin</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Nama</label>
+            <input type="text" class="form-control" name="nama" id="edit-nama" required>
+            <div class="invalid-feedback"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" name="email" id="edit-email" required>
+            <div class="invalid-feedback"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" name="password" id="edit-password" placeholder="Kosongkan jika tidak diubah">
+            <div class="invalid-feedback"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+
+<script>
+$(function(){
+
+    // Tambah Admin AJAX
+    $('#form-tambah-admin').submit(function(e){
+        e.preventDefault();
+        var form = $(this);
+        $('.form-control').removeClass('is-invalid');
+        $('.invalid-feedback').text('');
+
+        $.ajax({
+            url: "{% url 'simpanadmin' %}",
+            type: "POST",
+            data: form.serialize(),
+            success: function(response){
+                if(response.success){
+                    $('#tambahAdminModal').modal('hide');
+                    $('#no-data').remove();
+                    $('#admin-table tbody').append(`
+                        <tr id="admin-${response.admin.id}">
+                            <td>#</td>
+                            <td>${response.admin.nama}</td>
+                            <td>${response.admin.email}</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm btn-edit"
+                                    data-id="${response.admin.id}" data-nama="${response.admin.nama}" data-email="${response.admin.email}">Edit</button>
+                                <button class="btn btn-danger btn-sm btn-delete" data-id="${response.admin.id}">Hapus</button>
+                            </td>
+                        </tr>
+                    `);
+                    window.location.href="";
+                } else {
+                    $.each(response.errors, function(field, msg){
+                        $('#tambah-'+field).addClass('is-invalid');
+                        $('#tambah-'+field).next('.invalid-feedback').text(msg[0]);
+                    });
+                }
+            }
+        });
+    });
+
+    // Tombol edit modal
+    $(document).on('click', '.btn-edit', function(){
+        $('#edit-id').val($(this).data('id'));
+        $('#edit-nama').val($(this).data('nama'));
+        $('#edit-email').val($(this).data('email'));
+        $('#edit-password').val('');
+        $('#editAdminModal').modal('show');
+    });
+
+    // Edit Admin AJAX
+    $('#form-edit-admin').submit(function(e){
+        e.preventDefault();
+        var form = $(this);
+        $('.form-control').removeClass('is-invalid');
+        $('.invalid-feedback').text('');
+
+        $.ajax({
+            url: "{% url 'edit_admin' %}",
+            type: "POST",
+            data: form.serialize(),
+            success: function(response){
+                if(response.success){
+                    $('#editAdminModal').modal('hide');
+                    var row = $('#admin-'+response.admin.id);
+                    row.find('td:eq(1)').text(response.admin.nama);
+                    row.find('td:eq(2)').text(response.admin.email);
+                    row.find('.btn-edit').data('nama', response.admin.nama);
+                    row.find('.btn-edit').data('email', response.admin.email);
+                } else {
+                    $.each(response.errors, function(field, msg){
+                        $('#edit-'+field).addClass('is-invalid');
+                        $('#edit-'+field).next('.invalid-feedback').text(msg[0]);
+                    });
+                }
+            }
+        });
+    });
+
+    // Hapus Admin AJAX
+    $(document).on('click', '.btn-delete', function(){
+        if(!confirm('Yakin ingin menghapus admin ini?')) return;
+        var id = $(this).data('id');
+        $.ajax({
+            url: `/paneladmin/hapus-admin/${id}/`,
+            type: "POST",
+            data: {'csrfmiddlewaretoken':'{{ csrf_token }}'},
+            success: function(response){
+                if(response.success){
+                    $('#admin-'+id).remove();
+                    if($('#admin-table tbody tr').length === 0){
+                        $('#admin-table tbody').append('<tr id="no-data"><td colspan="4" class="text-center">Belum ada data admin</td></tr>');
+                    }
+                }
+            }
+        });
+    });
+
+});
+</script>
+{% endblock %}

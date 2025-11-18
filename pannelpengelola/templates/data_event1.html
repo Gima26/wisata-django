@@ -1,0 +1,172 @@
+{% extends 'pengelola.html' %}
+{% block title %}Data Event{% endblock %}
+
+{% block content %}
+<div class="card bg-white p-4 mb-4 shadow-sm rounded-3">
+    <h4 class="mb-4">Data Event</h4>
+
+    <div class="mb-3 text-end">
+        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#tambahEventModal">
+            + Tambah Event
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle" id="event-table">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Judul</th>
+                    <th>Event</th>
+                    <th>Tanggal</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for e in daftar_event %}
+            <tr id="event-{{ e.id_event }}">
+                <td>{{ forloop.counter }}</td>
+                <td>{{ e.judul }}</td>
+                <td>{{ e.event|linebreaksbr }}</td>
+                <td>{{ e.tanggal }}</td>
+                <td>
+                    <button class="btn btn-primary btn-sm btn-edit"
+                        data-id="{{ e.id_event }}"
+                        data-judul="{{ e.judul }}"
+                        data-event="{{ e.event|escapejs }}"
+                        data-tanggal="{{ e.tanggal }}"
+                    >Edit</button>
+                    <button class="btn btn-danger btn-sm btn-delete" data-id="{{ e.id_event }}">Hapus</button>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center">Belum ada data event</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Tambah Event -->
+<div class="modal fade" id="tambahEventModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <form id="form-tambah-event">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title">Tambah Event</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Judul</label>
+            <input type="text" class="form-control" name="judul" id="tambah-judul" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Event</label>
+            <textarea class="form-control" name="event" id="tambah-event" rows="5" required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Tanggal</label>
+            <input type="date" class="form-control" name="tanggal" id="tambah-tanggal" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-success">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Edit Event -->
+<div class="modal fade" id="editEventModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <form id="form-edit-event">
+        {% csrf_token %}
+        <input type="hidden" name="id" id="edit-id">
+
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Event</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Judul</label>
+            <input type="text" class="form-control" name="judul" id="edit-judul" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Event</label>
+            <textarea class="form-control" name="event" id="edit-event" rows="5" required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Tanggal</label>
+            <input type="date" class="form-control" name="tanggal" id="edit-tanggal" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+
+<script>
+$(function(){
+
+    // Submit Tambah Event
+    $('#form-tambah-event').submit(function(e){
+        e.preventDefault();
+        $.post("{% url 'simpan_event' %}", $(this).serialize(), function(res){
+            if(res.success) location.reload();
+            else console.log(res.errors);
+        });
+    });
+
+    // Submit Edit Event
+    $('#form-edit-event').submit(function(e){
+        e.preventDefault();
+        $.post("{% url 'edit_event' %}", $(this).serialize(), function(res){
+            if(res.success) location.reload();
+            else console.log(res.errors);
+        });
+    });
+
+    // Tombol Edit
+    $(document).on('click','.btn-edit', function(){
+        $('#edit-id').val($(this).data('id'));
+        $('#edit-judul').val($(this).data('judul'));
+        $('#edit-event').val($(this).data('event'));
+        $('#edit-tanggal').val($(this).data('tanggal'));
+        $('#editEventModal').modal('show');
+    });
+
+    // Tombol Hapus
+    $(document).on('click','.btn-delete', function(){
+        if(!confirm('Yakin ingin menghapus event ini?')) return;
+        let id = $(this).data('id');
+        $.post("{% url 'hapus_event' 0 %}".replace('0', id), {csrfmiddlewaretoken:$('input[name="csrfmiddlewaretoken"]').val()}, function(res){
+            if(res.success) $('#event-'+id).remove();
+        });
+    });
+
+});
+</script>
+{% endblock %}

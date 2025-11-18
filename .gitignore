@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.swp
+*.env
+
+# Django
+Mysql 8.0
+media/
+*.log
+
+# Virtualenv
+venv/
+env/
+ENV/
+
+# VSCode / IDE
+.vscode/
+.idea/
